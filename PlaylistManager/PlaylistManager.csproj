@@ -1,178 +1,62 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-    <PropertyGroup>
-        <TargetFramework>net48</TargetFramework>
-        <OutputType>Library</OutputType>
-        <LangVersion>9</LangVersion>
-        <Nullable>disable</Nullable>
-        <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
-        <LocalRefsDir Condition="Exists('..\Refs')">..\Refs</LocalRefsDir>
-        <BeatSaberDir>$(LocalRefsDir)</BeatSaberDir>
-        <AppOutputBase>$(MSBuildProjectDirectory)\</AppOutputBase>
-    </PropertyGroup>
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
 
-    <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
-        <DebugType>full</DebugType>
-    </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="nicoco007.BeatSaberModdingTools.Tasks" Version="0.2.1">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.3">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
 
-    <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
-        <DebugType>pdbonly</DebugType>
-    </PropertyGroup>
+  <ItemDefinitionGroup>
+    <Reference Private="false" />
+  </ItemDefinitionGroup>
 
-    <PropertyGroup Condition="$(DefineConstants.Contains('CIBuild')) OR '$(NCrunch)' == '1'">
-        <DisableCopyToPlugins>True</DisableCopyToPlugins>
-    </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="0Harmony" />
+    <Reference Include="BeatmapCore" />
+    <Reference Include="BeatSaber.ViewSystem" Publicize="true" />
+    <Reference Include="BeatSaberPlaylistsLib" />
+    <Reference Include="BeatSaverSharp" />
+    <Reference Include="BGLib.DotnetExtension" />
+    <Reference Include="BGLib.UnityExtension" />
+    <Reference Include="BSML" />
+    <Reference Include="DataModels" Publicize="true" />
+    <Reference Include="Hive.Versioning" />
+    <Reference Include="HMLib" />
+    <Reference Include="HMRendering" />
+    <Reference Include="HMUI" Publicize="true" />
+    <Reference Include="Interactable" />
+    <Reference Include="IPA.Loader" />
+    <Reference Include="Main" Publicize="true" />
+    <Reference Include="PlatformUserModel" />
+    <Reference Include="SegmentedControl" />
+    <Reference Include="SiraUtil" />
+    <Reference Include="SongCore" />
+    <Reference Include="Tweening" />
+    <Reference Include="Unity.TextMeshPro" />
+    <Reference Include="UnityEngine" />
+    <Reference Include="UnityEngine.CoreModule" />
+    <Reference Include="UnityEngine.UI" />
+    <Reference Include="UnityEngine.UIModule" />
+    <Reference Include="Zenject" />
+    <Reference Include="Zenject-usage" />
+  </ItemGroup>
 
-    <PropertyGroup Condition="'$(NCrunch)' == '1'">
-        <DisableCopyToPlugins>True</DisableCopyToPlugins>
-        <DisableZipRelease>True</DisableZipRelease>
-    </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Description.md" />
+    <EmbeddedResource Include="Icons\*.png" />
+    <EmbeddedResource Include="UI\Views\*.bsml" />
+  </ItemGroup>
 
-    <ItemGroup>
-      <Reference Include="0Harmony">
-          <HintPath>$(BeatSaberDir)\Libs\0Harmony.dll</HintPath>
-          <Private>False</Private>
-      </Reference>
-      <Reference Include="BeatmapCore">
-          <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\BeatmapCore.dll</HintPath>
-          <Private>False</Private>
-      </Reference>
-      <Reference Include="BeatSaber.ViewSystem">
-        <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\BeatSaber.ViewSystem.dll</HintPath>
-	    <Publicize>True</Publicize>
-      </Reference>
-      <Reference Include="BeatSaberPlaylistsLib">
-          <HintPath>$(BeatSaberDir)\Libs\BeatSaberPlaylistsLib.dll</HintPath>
-          <Private>False</Private>
-      </Reference>
-      <Reference Include="BeatSaverSharp">
-          <HintPath>$(BeatSaberDir)\Libs\BeatSaverSharp.dll</HintPath>
-          <Private>False</Private>
-      </Reference>
-      <Reference Include="BGLib.DotnetExtension">
-          <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\BGLib.DotnetExtension.dll</HintPath>
-          <Private>false</Private>
-      </Reference>
-      <Reference Include="BGLib.UnityExtension">
-        <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\BGLib.UnityExtension.dll</HintPath>
-        <Private>false</Private>
-      </Reference>
-      <Reference Include="BSML">
-          <HintPath>$(BeatSaberDir)\Plugins\BSML.dll</HintPath>
-          <Private>False</Private>
-      </Reference>
-      <Reference Include="DataModels">
-          <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\DataModels.dll</HintPath>
-          <Private>False</Private>
-          <Publicize>True</Publicize>
-      </Reference>
-      <Reference Include="Hive.Versioning">
-          <HintPath>$(BeatSaberDir)\Libs\Hive.Versioning.dll</HintPath>
-          <Private>False</Private>
-      </Reference>
-      <Reference Include="HMLib">
-          <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\HMLib.dll</HintPath>
-          <Private>False</Private>
-      </Reference>
-      <Reference Include="HMRendering">
-        <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\HMRendering.dll</HintPath>
-        <Private>false</Private>
-      </Reference>
-      <Reference Include="HMUI">
-          <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\HMUI.dll</HintPath>
-          <Private>False</Private>
-		  <Publicize>True</Publicize>
-      </Reference>
-      <Reference Include="Interactable">
-        <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\Interactable.dll</HintPath>
-      </Reference>
-      <Reference Include="IPA.Loader">
-          <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\IPA.Loader.dll</HintPath>
-          <Private>False</Private>
-      </Reference>
-      <Reference Include="Main">
-          <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\Main.dll</HintPath>
-          <Private>False</Private>
-          <Publicize>True</Publicize>
-      </Reference>
-      <Reference Include="mscorlib">
-          <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\mscorlib.dll</HintPath>
-          <Private>false</Private>
-      </Reference>
-      <Reference Include="PlatformUserModel">
-          <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\PlatformUserModel.dll</HintPath>
-          <Private>false</Private>
-      </Reference>
-      <Reference Include="SegmentedControl">
-        <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\SegmentedControl.dll</HintPath>
-      </Reference>
-      <Reference Include="SiraUtil">
-          <HintPath>$(BeatSaberDir)\Plugins\SiraUtil.dll</HintPath>
-          <Private>false</Private>
-      </Reference>
-      <Reference Include="SongCore">
-          <HintPath>$(BeatSaberDir)\Plugins\SongCore.dll</HintPath>
-          <Private>False</Private>
-      </Reference>
-      <Reference Include="System">
-          <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\System.dll</HintPath>
-          <Private>False</Private>
-      </Reference>
-      <Reference Include="Tweening">
-          <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\Tweening.dll</HintPath>
-          <Private>false</Private>
-      </Reference>
-      <Reference Include="Unity.TextMeshPro">
-          <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\Unity.TextMeshPro.dll</HintPath>
-          <Private>False</Private>
-      </Reference>
-      <Reference Include="UnityEngine">
-          <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\UnityEngine.dll</HintPath>
-          <Private>False</Private>
-      </Reference>
-      <Reference Include="UnityEngine.CoreModule">
-          <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\UnityEngine.CoreModule.dll</HintPath>
-          <Private>False</Private>
-      </Reference>
-      <Reference Include="UnityEngine.UI">
-          <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\UnityEngine.UI.dll</HintPath>
-          <Private>False</Private>
-      </Reference>
-      <Reference Include="UnityEngine.UIModule">
-          <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\UnityEngine.UIModule.dll</HintPath>
-          <Private>False</Private>
-      </Reference>
-      <Reference Include="Zenject">
-          <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\Zenject.dll</HintPath>
-          <Private>false</Private>
-      </Reference>
-      <Reference Include="Zenject-usage">
-          <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\Zenject-usage.dll</HintPath>
-          <Private>false</Private>
-      </Reference>
-    </ItemGroup>
-
-    <ItemGroup>
-        <None Include="Directory.Build.props" Condition="Exists('Directory.Build.props')" />
-        <None Include="Directory.Build.targets" Condition="Exists('Directory.Build.targets')" />
-        <None Include="PlaylistManager.csproj.user" Condition="Exists('PlaylistManager.csproj.user')" />
-    </ItemGroup>
-
-    <ItemGroup>
-        <EmbeddedResource Include="Description.md" />
-        <EmbeddedResource Include="manifest.json" />
-        <EmbeddedResource Include="Icons\*.png" />
-        <EmbeddedResource Include="UI\Views\*.bsml" />
-    </ItemGroup>
-
-    <ItemGroup>
-        <PackageReference Include="BeatSaberModdingTools.Tasks" Version="2.0.0-beta7">
-            <PrivateAssets>all</PrivateAssets>
-            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-        </PackageReference>
-        <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.2">
-          <PrivateAssets>all</PrivateAssets>
-          <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-        </PackageReference>
-    </ItemGroup>
 </Project>
