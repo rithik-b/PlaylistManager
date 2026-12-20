@@ -6,7 +6,7 @@
     <Title>PlaylistManager</Title>
     <Authors>PixelBoom</Authors>
     <Version>1.7.3</Version>
-    <GameVersion>1.40.9</GameVersion>
+    <GameVersion>1.41.1</GameVersion>
     <Description>#![PlaylistManager.Description.md]%0ALoad, Create, Edit, Organize Playlists and Download their Songs in Beat Saber.</Description>
     <PluginIcon>PlaylistManager.Icons.Logo.png</PluginIcon>
     <RepositoryUrl>https://github.com/rithik-b/PlaylistManager</RepositoryUrl>

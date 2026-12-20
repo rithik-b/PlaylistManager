@@ -39,6 +39,7 @@
     <Reference Include="Interactable" />
     <Reference Include="IPA.Loader" />
     <Reference Include="Main" Publicize="true" />
+    <Reference Include="OculusStudios.Platform.Core" />
     <Reference Include="PlatformUserModel" />
     <Reference Include="SegmentedControl" />
     <Reference Include="SiraUtil" />
