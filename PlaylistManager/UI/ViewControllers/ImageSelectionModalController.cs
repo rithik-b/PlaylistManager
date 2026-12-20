@@ -25,8 +25,8 @@ namespace PlaylistManager.UI
         private readonly BSMLParser bsmlParser;
 
         private readonly string IMAGES_PATH = Path.Combine(PlaylistLibUtils.playlistManager.PlaylistPath, "CoverImages");
-        private readonly Sprite playlistManagerIcon;
         private readonly Dictionary<string, CoverImage> coverImages;
+        private Sprite playlistManagerIcon;
         private bool parsed;
         private int selectedIndex;
 
@@ -65,7 +65,6 @@ namespace PlaylistManager.UI
             }
 
             coverImages = new Dictionary<string, CoverImage>();
-            playlistManagerIcon = BeatSaberMarkupLanguage.Utilities.FindSpriteInAssembly("PlaylistManager.Icons.DefaultIcon.png");
             parsed = false;
         }
 
@@ -80,9 +79,10 @@ namespace PlaylistManager.UI
         }
 
         [UIAction("#post-parse")]
-        private void PostParse()
+        private async void PostParse()
         {
             parsed = true;
+            playlistManagerIcon = await BeatSaberMarkupLanguage.Utilities.LoadSpriteFromAssemblyAsync("PlaylistManager.Icons.DefaultIcon.png");
             modalView._animateParentCanvas = false;
         }
 

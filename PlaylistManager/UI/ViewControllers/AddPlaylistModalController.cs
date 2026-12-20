@@ -29,7 +29,7 @@ namespace PlaylistManager.UI
         private List<BeatSaberPlaylistsLib.PlaylistManager> childManagers;
         private List<IPlaylist> childPlaylists;
 
-        private readonly Sprite folderIcon;
+        private Sprite folderIcon;
         private bool parsed;
         public event PropertyChangedEventHandler PropertyChanged;
 
@@ -64,7 +64,6 @@ namespace PlaylistManager.UI
             this.popupModalsController = popupModalsController;
             this.pluginMetadata = pluginMetadata.Value;
             this.bsmlParser = bsmlParser;
-            folderIcon = BeatSaberMarkupLanguage.Utilities.FindSpriteInAssembly("PlaylistManager.Icons.FolderIcon.png");
             parsed = false;
         }
 
@@ -81,9 +80,10 @@ namespace PlaylistManager.UI
         }
 
         [UIAction("#post-parse")]
-        private void PostParse()
+        private async void PostParse()
         {
             parsed = true;
+            folderIcon = await BeatSaberMarkupLanguage.Utilities.LoadSpriteFromAssemblyAsync("PlaylistManager.Icons.FolderIcon.png");
             highlightCheckboxTransform.transform.localScale *= 0.5f;
 
             createModal._animateParentCanvas = false;

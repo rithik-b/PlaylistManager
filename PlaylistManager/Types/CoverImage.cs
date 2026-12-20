@@ -1,6 +1,8 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading.Tasks;
 using BeatSaberPlaylistsLib;
 using BeatSaberPlaylistsLib.Types;
 using UnityEngine;
@@ -22,9 +24,8 @@ namespace PlaylistManager.Types
         public bool Blacklist { get; private set; }
         public event EventHandler SpriteLoaded;
 
-        private static readonly object _loaderLock = new();
         private static bool CoroutineRunning = false;
-        private static readonly Queue<Action> SpriteQueue = new();
+        private static readonly Queue<CoverImage> SpriteQueue = new();
 
         public CoverImage(string path)
         {
@@ -55,58 +56,48 @@ namespace PlaylistManager.Types
 
         private static void QueueLoadSprite(CoverImage coverImage)
         {
-            SpriteQueue.Enqueue(() =>
-            {
-                try
-                {
-                    using (var imageStream = File.Open(coverImage.Path, FileMode.Open))
-                    {
-                        var imageBytes = new byte[imageStream.Length];
-                        imageStream.Read(imageBytes, 0, (int)imageStream.Length);
-                        coverImage._sprite = BeatSaberMarkupLanguage.Utilities.LoadSpriteRaw(imageBytes);
-                        if (coverImage._sprite != null)
-                        {
-                            coverImage.SpriteWasLoaded = true;
-                        }
-                        else
-                        {
-                            Plugin.Log.Critical("Could not load " + coverImage.Path);
-                            coverImage.SpriteWasLoaded = false;
-                            coverImage.Blacklist = true;
-                        }
-                        coverImage.SpriteLoaded?.Invoke(coverImage, null);
-                    }
-                }
-                catch (Exception e)
-                {
-                    Plugin.Log.Critical("Could not load " + coverImage.Path + "\nException message: " + e.Message);
-                    coverImage.SpriteWasLoaded = false;
-                    coverImage.Blacklist = true;
-                    coverImage.SpriteLoaded?.Invoke(coverImage, null);
-                }
-            });
-
+            SpriteQueue.Enqueue(coverImage);
             if (!CoroutineRunning)
                 SharedCoroutineStarter.instance.StartCoroutine(SpriteLoadCoroutine());
         }
 
-        private static IEnumerator<YieldInstruction> SpriteLoadCoroutine()
+        private static IEnumerator SpriteLoadCoroutine()
         {
-            lock (_loaderLock)
-            {
-                if (CoroutineRunning)
-                    yield break;
-                CoroutineRunning = true;
-            }
+            CoroutineRunning = true;
             while (SpriteQueue.Count > 0)
             {
                 yield return LoadWait;
-                var loader = SpriteQueue.Dequeue();
-                loader?.Invoke();
+                var task = LoadSpriteAsync(SpriteQueue.Dequeue());
+                yield return new WaitUntil(() => task.IsCompleted);
             }
             CoroutineRunning = false;
-            if (SpriteQueue.Count > 0)
-                SharedCoroutineStarter.instance.StartCoroutine(SpriteLoadCoroutine());
+        }
+
+        private static async Task LoadSpriteAsync(CoverImage coverImage)
+        {
+            try
+            {
+                var imageBytes = await File.ReadAllBytesAsync(coverImage.Path);
+                coverImage._sprite = await BeatSaberMarkupLanguage.Utilities.LoadSpriteAsync(imageBytes);
+                if (coverImage._sprite != null)
+                {
+                    coverImage.SpriteWasLoaded = true;
+                }
+                else
+                {
+                    Plugin.Log.Critical("Could not load " + coverImage.Path);
+                    coverImage.SpriteWasLoaded = false;
+                    coverImage.Blacklist = true;
+                }
+                coverImage.SpriteLoaded?.Invoke(coverImage, null);
+            }
+            catch (Exception e)
+            {
+                Plugin.Log.Critical("Could not load " + coverImage.Path + "\nException message: " + e.Message);
+                coverImage.SpriteWasLoaded = false;
+                coverImage.Blacklist = true;
+                coverImage.SpriteLoaded?.Invoke(coverImage, null);
+            }
         }
     }
 }

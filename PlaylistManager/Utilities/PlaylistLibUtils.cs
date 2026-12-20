@@ -5,10 +5,7 @@ using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 using BeatSaberPlaylistsLib;
-using BeatSaberPlaylistsLib.Blist;
-using BeatSaberPlaylistsLib.Legacy;
 using BeatSaberPlaylistsLib.Types;
-using JetBrains.Annotations;
 using PlaylistManager.Configuration;
 using UnityEngine;
 
@@ -124,11 +121,10 @@ namespace PlaylistManager.Utilities
 
         internal static async Task<Sprite> GeneratePlaylistIcon(IPlaylist playlist)
         {
-            using var coverStream = await playlist.GetDefaultCoverStream();
+            await using var coverStream = await playlist.GetDefaultCoverStream();
             if (coverStream != null)
             {
-                Sprite? sprite = null;
-                await IPA.Utilities.Async.UnityMainThreadTaskScheduler.Factory.StartNew(() => sprite = BeatSaberMarkupLanguage.Utilities.LoadSpriteRaw(coverStream.ToArray()));
+                var sprite = await BeatSaberMarkupLanguage.Utilities.LoadSpriteAsync(coverStream.ToArray());
                 return sprite ? sprite : BeatSaberPlaylistsLib.Utilities.DefaultSprite;
             }
             return BeatSaberPlaylistsLib.Utilities.DefaultSprite;
